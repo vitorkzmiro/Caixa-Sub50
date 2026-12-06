@@ -9,15 +9,14 @@
   <meta name="theme-color" content="#DC2626" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Caixa SUB-50" />
   <meta name="description" content="Prestação de Contas • Festa do Futebol SUB-50" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <!-- Favicon SVG Inline -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23DC2626'/%3E%3Ccircle cx='64' cy='54' r='30' fill='%23FFFFFF' stroke='%23111827' stroke-width='4'/%3E%3Cpolygon points='64,39 76,48 71,62 57,62 52,48' fill='%23111827'/%3E%3Cline x1='64' y1='39' x2='64' y2='24' stroke='%23111827' stroke-width='3'/%3E%3Cline x1='76' y1='48' x2='91' y2='43' stroke='%23111827' stroke-width='3'/%3E%3Cline x1='71' y1='62' x2='81' y2='76' stroke='%23111827' stroke-width='3'/%3E%3Cline x1='57' y1='62' x2='47' y2='76' stroke='%23111827' stroke-width='3'/%3E%3Cline x1='52' y1='48' x2='37' y2='43' stroke='%23111827' stroke-width='3'/%3E%3Ctext x='64' y='110' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23FFFFFF'%3ESUB-50%3C/text%3E%3C/svg%3E" />
-  <!-- Apple Touch Icon preenchido dinamicamente via Canvas -->
-  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="192x192" href="" />
 
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -319,6 +318,7 @@
             <option value="ALL">Todas as categorias</option>
             <option value="Churrasco / Buffet">Churrasco / Buffet</option>
             <option value="Bebidas">Bebidas</option>
+            <option value="Espaço / Salão">Espaço / Salão</option>
             <option value="Campo / Local">Campo / Local</option>
             <option value="Som / Música">Som / Música</option>
             <option value="Uniformes / Troféus">Uniformes / Troféus</option>
@@ -614,6 +614,7 @@
             <select id="expense-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]">
               <option value="Churrasco / Buffet">Churrasco / Buffet</option>
               <option value="Bebidas">Bebidas</option>
+              <option value="Espaço / Salão">Espaço / Salão</option>
               <option value="Campo / Local">Campo / Local</option>
               <option value="Som / Música">Som / Música</option>
               <option value="Uniformes / Troféus">Uniformes / Troféus</option>
@@ -851,116 +852,11 @@
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
     // =========================================================================
-    // 1. CONSTANTES E ESTADO GLOBAL
+    // 2. PWA: SERVICE WORKER E INSTALAÇÃO NATIVA
     // =========================================================================
-    const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynQeVCOECtyZDf2OourwmmfbiE9AoVLTBdWyaQmB9MenKf11raYMczl1R0DW3KOUcVHQ/exec";
-    const DEFAULT_PIX_KEY = "vitorkzmiro@gmail.com";
-    const STORAGE_STATE_KEY = "caixa_sub50_state_v3";
-    const STORAGE_SCRIPT_URL_KEY = "caixa_sub50_script_url_v3";
-    const STORAGE_IGNORED_NAMES_KEY = "caixa_sub50_ignored_names_v3";
-    const STORAGE_PIX_KEY = "caixa_sub50_pix_key_v3";
-
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    }
-
-    let state = {
-      config: {
-        quotaValue: 60,
-        totalQuotas: 12,
-        goalValue: 3000,
-        pin: "1234",
-        ignoredNames: "",
-        pixKey: DEFAULT_PIX_KEY
-      },
-      players: [],
-      payments: [],
-      expenses: []
-    };
-
-    let isTreasurer = false;
-    let activePin = "";
-    let isOnlineSheets = false;
-    let currentTab = "players";
-    let pendingPixItems = [];
-    let confirmCallback = null;
-    let deferredInstallPrompt = null;
-
-    // =========================================================================
-    // 2. PWA: ÍCONES CANVAS, SERVICE WORKER E INSTALAÇÃO
-    // =========================================================================
-    function generateAppIcons() {
-      try {
-        function drawIconCanvas(size) {
-          const canvas = document.createElement("canvas");
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext("2d");
-
-          // Fundo vermelho arredondado
-          const r = size * 0.22;
-          ctx.fillStyle = "#DC2626";
-          ctx.beginPath();
-          ctx.moveTo(r, 0);
-          ctx.arcTo(size, 0, size, size, r);
-          ctx.arcTo(size, size, 0, size, r);
-          ctx.arcTo(0, size, 0, 0, r);
-          ctx.arcTo(0, 0, size, 0, r);
-          ctx.closePath();
-          ctx.fill();
-
-          // Bola de futebol
-          const cx = size / 2;
-          const cy = size * 0.41;
-          const ballR = size * 0.23;
-          ctx.fillStyle = "#FFFFFF";
-          ctx.strokeStyle = "#111827";
-          ctx.lineWidth = Math.max(2, size * 0.025);
-          ctx.beginPath();
-          ctx.arc(cx, cy, ballR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // Pentágono central
-          ctx.fillStyle = "#111827";
-          ctx.beginPath();
-          for (let i = 0; i < 5; i++) {
-            const angle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
-            const px = cx + Math.cos(angle) * (ballR * 0.45);
-            const py = cy + Math.sin(angle) * (ballR * 0.45);
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
-          ctx.fill();
-
-          // Texto SUB-50
-          ctx.fillStyle = "#FFFFFF";
-          ctx.font = `900 ${Math.round(size * 0.175)}px Inter, Arial, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("SUB-50", cx, size * 0.82);
-
-          return canvas.toDataURL("image/png");
-        }
-
-        const icon192 = drawIconCanvas(192);
-        // Gera 512x512 também para disponibilidade se necessário
-        drawIconCanvas(512);
-
-        const appleLink = document.getElementById("apple-touch-icon-link");
-        if (appleLink) {
-          appleLink.href = icon192;
-        }
-      } catch (err) {
-        // Silencioso caso o ambiente bloqueie canvas
-      }
-    }
-
     function registerSafeServiceWorker() {
       try {
-        const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
-        if ("serviceWorker" in navigator && isSecure) {
+        if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
           navigator.serviceWorker.register("./sw.js").catch(() => {});
         }
       } catch (err) {
@@ -2863,7 +2759,6 @@
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
       try {
-        generateAppIcons();
         registerSafeServiceWorker();
         setupInstallPrompt();
         setupDropzone();
