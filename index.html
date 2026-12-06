@@ -2277,15 +2277,40 @@
 
     function extractPixDate(lines) {
       const full = lines.join(" ");
-      const m = full.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      // 1. Formato DD/MM/AAAA
+      const mNumeric = full.match(/\b(\d{2})\/(\d{2})\/(\d{4})\b/);
+      if (mNumeric) return `${mNumeric[3]}-${mNumeric[2]}-${mNumeric[1]}`;
+
+      // 2. Formato por extenso/abreviado do Nubank (ex: "23 NOV 2026" ou "23 NOV 2026 - 07:50:33")
+      const months = {
+        jan: "01", fev: "02", mar: "03", abr: "04", mai: "05", jun: "06",
+        jul: "07", ago: "08", set: "09", out: "10", nov: "11", dez: "12"
+      };
+      const mText = full.match(/\b(\d{1,2})\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zçãõ]*\.?\s+(?:de\s+)?(\d{4})\b/i);
+      if (mText) {
+        const day = String(mText[1]).padStart(2, "0");
+        const mon = months[mText[2].toLowerCase().slice(0, 3)];
+        const year = mText[3];
+        if (mon) return `${year}-${mon}-${day}`;
+      }
+
       return getTodayISO();
     }
 
     function extractPixTxId(lines) {
-      const full = lines.join(" ");
-      const m = full.match(/\b(E[0-9A-Za-z]{20,40})\b/);
-      return m ? m[1] : "";
+      const full = lines.join("\n");
+      // 1. ID E2E contínuo
+      const mSingle = full.match(/\b(E[0-9]{8}[0-9A-Za-z]{15,32})\b/);
+      if (mSingle) return mSingle[1];
+
+      // 2. ID E2E quebrado em duas linhas (ex: Nubank)
+      const mSplit = full.match(/\b(E[0-9]{8}[0-9A-Za-z\s]{15,36})/);
+      if (mSplit) {
+        const compact = mSplit[1].replace(/\s+/g, "");
+        const mClean = compact.match(/^(E[0-9]{8}[0-9A-Za-z]{15,32})/);
+        if (mClean) return mClean[1];
+      }
+      return "";
     }
 
     function isIgnoredName(candidate) {
@@ -2296,13 +2321,44 @@
       return list.some((ign) => normCand.includes(ign) || ign.includes(normCand));
     }
 
+    function stripNameLabels(str) {
+      let s = String(str || "").replace(/\u00A0/g, " ").replace(/\s+/g, " ").trim();
+      const labelRe = /^(?:nome\s+completo|nome|pagador(?:a)?|remetente|titular|cliente|de)\s*[:\-–]?\s+/i;
+      let prev = "";
+      while (s && s !== prev) {
+        prev = s;
+        s = s.replace(labelRe, "").trim();
+      }
+      return s;
+    }
+
+    function suggestNickname(fullName) {
+      const cleaned = stripNameLabels(fullName);
+      if (!cleaned) return "";
+      const forbidden = new Set(["nome", "pagador", "pagadora", "origem", "de", "da", "do", "titular", "remetente", "cliente"]);
+      const words = cleaned.split(/\s+/).filter(Boolean);
+      const firstValid = words.find((w) => !forbidden.has(normalizeText(w)));
+      return firstValid || "";
+    }
+
     function isValidPersonName(str) {
-      const s = String(str || "").trim();
+      const s = stripNameLabels(str);
       if (s.length < 4 || s.length > 80) return false;
       if (/\d/.test(s)) return false;
-      if (/^(cpf|cnpj|institui|ag[eê]ncia|conta|chave|tipo|valor|data|banco|pix|pagador|recebedor|origem|destino|dados|informa|autentica)/i.test(s)) return false;
+      if (/^(cpf|cnpj|institui|ag[eê]ncia|agencia|conta|chave|tipo|valor|data|hora|banco|pix|pagador|recebedor|origem|destino|dados|informa|autentica)/i.test(s)) return false;
       const words = s.split(/\s+/).filter((w) => w.length >= 2);
       return words.length >= 2;
+    }
+
+    function isNameContinuationLine(line) {
+      const s = String(line || "").replace(/\u00A0/g, " ").replace(/\s+/g, " ").trim();
+      if (s.length < 2 || s.length > 60) return false;
+      if (/\d/.test(s)) return false;
+      if (!/^[A-Za-zÀ-ÖØ-öø-ÿ\s'\-]+$/.test(s)) return false;
+      const stopRe = /^(?:institui|banco|cpf|cnpj|ag[eê]ncia|agencia|conta|tipo|chave|valor|data|hora|id\b|autentica|nu\s+pagamentos|itau|ita[uú]|bradesco|santander|caixa|bco\b|inter\b|c6\b|picpay|mercado\s+pago|stone|pagseguro|sicredi|sicoob|original)/i;
+      if (stopRe.test(s)) return false;
+      if (isIgnoredName(s)) return false;
+      return true;
     }
 
     function extractPixPayerName(lines) {
@@ -2336,21 +2392,41 @@
         }
       }
 
+      const buildFullNameFrom = (baseName, startIdx) => {
+        let full = stripNameLabels(baseName);
+        for (let offset = 1; offset <= 2; offset++) {
+          const nextLine = payerLines[startIdx + offset];
+          if (!nextLine || !isNameContinuationLine(nextLine)) break;
+          full += " " + nextLine.replace(/\s+/g, " ").trim();
+        }
+        return toTitleCase(stripNameLabels(full));
+      };
+
       // Busca exclusivamente dentro da seção PAYER
       for (let i = 0; i < payerLines.length; i++) {
         const l = payerLines[i];
-        const mInline = l.match(/^(?:nome(?:\s+completo)?|pagador|titular)\s*[:\-]\s*(.+)$/i);
-        if (mInline && isValidPersonName(mInline[1]) && !isIgnoredName(mInline[1])) {
-          return toTitleCase(mInline[1]);
-        }
-        if (/^(?:nome(?:\s+completo)?|pagador|titular)\s*:?$/i.test(l) && payerLines[i + 1]) {
-          const next = payerLines[i + 1];
-          if (isValidPersonName(next) && !isIgnoredName(next)) {
-            return toTitleCase(next);
+
+        // Caso 1: rótulo + nome na mesma linha (com ou sem dois-pontos, ex: "Nome Priscilla Alcântara")
+        const mInline = l.match(/^(?:nome\s+completo|nome|pagador(?:a)?|remetente|titular|cliente|de)\s*[:\-–]?\s+(.+)$/i);
+        if (mInline) {
+          const cleaned = stripNameLabels(mInline[1]);
+          if (isValidPersonName(cleaned) && !isIgnoredName(cleaned)) {
+            return buildFullNameFrom(cleaned, i);
           }
         }
-        if (isValidPersonName(l) && !isIgnoredName(l)) {
-          return toTitleCase(l);
+
+        // Caso 2: rótulo isolado na linha e nome na linha seguinte
+        if (/^(?:nome\s+completo|nome|pagador(?:a)?|remetente|titular|cliente)\s*[:\-–]?$/i.test(l) && payerLines[i + 1]) {
+          const next = stripNameLabels(payerLines[i + 1]);
+          if (isValidPersonName(next) && !isIgnoredName(next)) {
+            return buildFullNameFrom(next, i + 1);
+          }
+        }
+
+        // Caso 3: nome direto abaixo do cabeçalho (ex: Banco do Brasil)
+        const directCleaned = stripNameLabels(l);
+        if (isValidPersonName(directCleaned) && !isIgnoredName(directCleaned)) {
+          return buildFullNameFrom(directCleaned, i);
         }
       }
 
@@ -2389,7 +2465,7 @@
             fileName: file.name,
             rawText: lines.join("\n"),
             payerName,
-            nickname: payerName ? payerName.split(" ")[0] : "",
+            nickname: suggestNickname(payerName),
             playerId: matchedPlayerId,
             amount,
             date,
