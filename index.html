@@ -316,13 +316,12 @@
         <div id="expenses-controls" class="hidden flex-wrap items-center gap-2">
           <select id="expenses-category-filter" onchange="renderExpenses()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#DC2626]">
             <option value="ALL">Todas as categorias</option>
-            <option value="Churrasco / Buffet">Churrasco / Buffet</option>
+            <option value="Churrasco / Comida">Churrasco / Comida</option>
             <option value="Bebidas">Bebidas</option>
             <option value="Espaço / Salão">Espaço / Salão</option>
-            <option value="Campo / Local">Campo / Local</option>
             <option value="Som / Música">Som / Música</option>
-            <option value="Uniformes / Troféus">Uniformes / Troféus</option>
             <option value="Decoração">Decoração</option>
+            <option value="Limpeza / Equipe">Limpeza / Equipe</option>
             <option value="Outros">Outros</option>
           </select>
           <div class="relative flex-1 sm:w-52">
@@ -612,13 +611,12 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Categoria *</label>
             <select id="expense-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]">
-              <option value="Churrasco / Buffet">Churrasco / Buffet</option>
+              <option value="Churrasco / Comida">Churrasco / Comida</option>
               <option value="Bebidas">Bebidas</option>
               <option value="Espaço / Salão">Espaço / Salão</option>
-              <option value="Campo / Local">Campo / Local</option>
               <option value="Som / Música">Som / Música</option>
-              <option value="Uniformes / Troféus">Uniformes / Troféus</option>
               <option value="Decoração">Decoração</option>
+              <option value="Limpeza / Equipe">Limpeza / Equipe</option>
               <option value="Outros">Outros</option>
             </select>
           </div>
@@ -852,11 +850,57 @@
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
     // =========================================================================
+    // 1. CONFIGURAÇÃO, CONSTANTES, AUXILIARES SEGUROS E ESTADO GLOBAL
+    // =========================================================================
+    const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynQeVCOECtyZDf2OourwmmfbiE9AoVLTBdWyaQmB9MenKf11raYMczl1R0DW3KOUcVHQ/exec";
+    const DEFAULT_PIX_KEY = "vitorkzmiro@gmail.com";
+
+    const STORAGE_STATE_KEY = "caixa_sub50_state_v2";
+    const STORAGE_SCRIPT_URL_KEY = "caixa_sub50_script_url_v2";
+    const STORAGE_IGNORED_NAMES_KEY = "caixa_sub50_ignored_names_v2";
+    const STORAGE_PIX_KEY = "caixa_sub50_pix_key_v2";
+
+    if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const state = {
+      config: {
+        quotaValue: 60,
+        totalQuotas: 12,
+        goalValue: 3000,
+        pin: "1234",
+        ignoredNames: "",
+        pixKey: DEFAULT_PIX_KEY
+      },
+      players: [],
+      payments: [],
+      expenses: []
+    };
+
+    let isTreasurer = false;
+    let activePin = "";
+    let isOnlineSheets = false;
+    let currentTab = "players";
+    let pendingPixItems = [];
+    let confirmCallback = null;
+    let deferredInstallPrompt = null;
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function setVal(id, val) {
+      const el = $(id);
+      if (el) el.value = val !== undefined && val !== null ? String(val) : "";
+    }
+
+    // =========================================================================
     // 2. PWA: SERVICE WORKER E INSTALAÇÃO NATIVA
     // =========================================================================
     function registerSafeServiceWorker() {
       try {
-        if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
           navigator.serviceWorker.register("./sw.js").catch(() => {});
         }
       } catch (err) {
@@ -1240,7 +1284,8 @@
 
       setSyncBadge("loading", "Sincronizando...");
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 10000);
+      const timer = setTimeout(() => controller.abort(), 8000);
+      let syncedOk = false;
 
       try {
         const sep = url.includes("?") ? "&" : "?";
@@ -1249,22 +1294,27 @@
           redirect: "follow",
           signal: controller.signal
         });
-        clearTimeout(timer);
 
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data && data.ok === false) throw new Error(data.error || "Erro na planilha");
 
         applyRemoteState(data);
+        syncedOk = true;
         isOnlineSheets = true;
-        setSyncBadge("online", "Google Sheets Conectado");
         if (showFeedback) showToast("Dados atualizados da planilha!", "success");
       } catch (err) {
-        clearTimeout(timer);
+        syncedOk = false;
         isOnlineSheets = false;
-        setSyncBadge("offline", "Modo Local (Offline)");
         if (showFeedback) {
           showToast("Sem conexão com o Sheets. Usando modo local.", "warning");
+        }
+      } finally {
+        clearTimeout(timer);
+        if (syncedOk) {
+          setSyncBadge("online", "Google Sheets Conectado");
+        } else {
+          setSyncBadge("offline", "Modo Local (Offline)");
         }
       }
     }
@@ -1997,14 +2047,15 @@
     function openExpenseModal(expenseId = "") {
       if (!isTreasurer) return;
       const existing = expenseId ? state.expenses.find((e) => String(e.id) === String(expenseId)) : null;
-      document.getElementById("expense-modal-title").textContent = existing ? "✏️ Editar Pagamento a Fornecedor" : "🧾 Pagar Fornecedor";
-      document.getElementById("expense-id").value = existing ? existing.id : "";
-      document.getElementById("expense-supplier").value = existing ? existing.supplier : "";
-      document.getElementById("expense-category").value = existing ? (existing.category || "Outros") : "Churrasco / Buffet";
-      document.getElementById("expense-method").value = existing ? (existing.method || "PIX") : "PIX";
-      document.getElementById("expense-amount").value = existing ? formatBRLInput(existing.amount) : "";
-      document.getElementById("expense-date").value = existing ? existing.date : getTodayISO();
-      document.getElementById("expense-description").value = existing ? (existing.description || "") : "";
+      const titleEl = $("expense-modal-title");
+      if (titleEl) titleEl.textContent = existing ? "✏️ Editar Pagamento a Fornecedor" : "🧾 Pagar Fornecedor";
+      setVal("expense-id", existing ? existing.id : "");
+      setVal("expense-supplier", existing ? existing.supplier : "");
+      setVal("expense-category", existing ? (existing.category || "Outros") : "Churrasco / Comida");
+      setVal("expense-method", existing ? (existing.method || "PIX") : "PIX");
+      setVal("expense-amount", existing ? formatBRLInput(existing.amount) : "");
+      setVal("expense-date", existing ? existing.date : getTodayISO());
+      setVal("expense-description", existing ? (existing.description || "") : "");
       openModal("expense-modal");
     }
 
@@ -2542,8 +2593,7 @@
     // 10. CONFIGURAÇÕES, COMPARTILHAMENTO, BACKUP E CSV
     // =========================================================================
     function setInputVal(id, value) {
-      const el = document.getElementById(id);
-      if (el) el.value = value !== undefined && value !== null ? String(value) : "";
+      setVal(id, value);
     }
 
     function openConfigModal() {
