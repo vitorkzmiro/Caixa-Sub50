@@ -322,6 +322,7 @@
             <option value="Campo / Local">Campo / Local</option>
             <option value="Som / Música">Som / Música</option>
             <option value="Uniformes / Troféus">Uniformes / Troféus</option>
+            <option value="Decoração">Decoração</option>
             <option value="Outros">Outros</option>
           </select>
           <div class="relative flex-1 sm:w-52">
@@ -616,6 +617,7 @@
               <option value="Campo / Local">Campo / Local</option>
               <option value="Som / Música">Som / Música</option>
               <option value="Uniformes / Troféus">Uniformes / Troféus</option>
+              <option value="Decoração">Decoração</option>
               <option value="Outros">Outros</option>
             </select>
           </div>
@@ -2705,51 +2707,6 @@
       closeModal("config-modal");
       showToast("Configurações salvas com sucesso!", "success");
     }
-      document.getElementById("config-quota-value").value = state.config.quotaValue;
-      document.getElementById("config-total-quotas").value = Math.max(1, Number(state.config.totalQuotas) || 12);
-      document.getElementById("config-goal-value").value = state.config.goalValue;
-      document.getElementById("config-pix-key").value = getActivePixKey();
-      document.getElementById("config-ignored-names").value = state.config.ignoredNames || localStorage.getItem(STORAGE_IGNORED_NAMES_KEY) || "";
-      document.getElementById("config-new-pin").value = "";
-      document.getElementById("config-script-url").value = getScriptUrl();
-      openModal("config-modal");
-    }
-
-    async function saveConfig(e) {
-      e.preventDefault();
-      if (!isTreasurer) return;
-
-      const quotaValue = parseFloat(document.getElementById("config-quota-value").value);
-      const totalQuotas = parseInt(document.getElementById("config-total-quotas").value, 10);
-      const goalValue = parseFloat(document.getElementById("config-goal-value").value);
-      const pixKey = String(document.getElementById("config-pix-key").value || "").trim() || DEFAULT_PIX_KEY;
-      const ignoredNames = String(document.getElementById("config-ignored-names").value || "").trim();
-      const newPin = String(document.getElementById("config-new-pin").value || "").trim();
-
-      if (!(quotaValue > 0 && totalQuotas >= 1 && goalValue > 0)) {
-        showToast("Informe valores válidos para Cota, Total de Cotas e Meta.", "warning");
-        return;
-      }
-      if (newPin && !/^\d{4,8}$/.test(newPin)) {
-        showToast("O novo PIN deve ter entre 4 e 8 números.", "warning");
-        return;
-      }
-
-      state.config.quotaValue = quotaValue;
-      state.config.totalQuotas = totalQuotas;
-      state.config.goalValue = goalValue;
-      state.config.pixKey = pixKey;
-      state.config.ignoredNames = ignoredNames;
-      if (newPin) state.config.pin = newPin;
-
-      saveLocalState();
-      renderAll();
-
-      await postToSheets({ action: "updateConfig", quotaValue, totalQuotas, goalValue, pixKey, ignoredNames, newPin });
-      if (newPin) activePin = newPin;
-      closeModal("config-modal");
-      showToast("Configurações salvas!", "success");
-    }
 
     function saveScriptUrlAndSync() {
       const val = document.getElementById("config-script-url").value.trim();
@@ -2905,13 +2862,17 @@
     // 11. INICIALIZAÇÃO
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
-      generateAppIcons();
-      registerSafeServiceWorker();
-      setupInstallPrompt();
-      setupDropzone();
-      loadLocalState();
-      updateTreasurerUI();
-      renderAll();
+      try {
+        generateAppIcons();
+        registerSafeServiceWorker();
+        setupInstallPrompt();
+        setupDropzone();
+        loadLocalState();
+        updateTreasurerUI();
+        renderAll();
+      } catch (err) {
+        console.error("Erro na inicialização local:", err);
+      }
       syncFromSheets(false);
     });
   </script>
