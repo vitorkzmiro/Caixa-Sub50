@@ -732,73 +732,104 @@
   </div>
 
   <!-- Modal: Configurações -->
-  <div id="config-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 modal-backdrop">
+  <div id="config-modal" onclick="if (event.target === this) closeModal('config-modal')" class="hidden fixed inset-0 z-[1000] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="text-base font-black text-slate-900">⚙️ Configurações do Caixa SUB-50</h3>
-          <p class="text-xs text-slate-500">Cotas, Meta, PIN, Google Sheets e Backup</p>
+          <p class="text-xs text-slate-500">Cotas, Meta, PIX, PIN, Google Sheets e Backup</p>
         </div>
-        <button onclick="closeModal('config-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">✕</button>
+        <button type="button" onclick="closeModal('config-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
       </div>
 
       <div class="space-y-4">
-        <!-- Seção 1 & 2: Cota, Meta, Nomes a Ignorar e PIN -->
+        <!-- Formulário Principal: Cotas, Meta, PIX & Segurança -->
         <form id="config-admin-form" onsubmit="saveConfig(event)" class="space-y-4">
+          <!-- Seção 1: Cotas, Meta & PIX -->
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">🎯 Cota, Meta &amp; Leitura de PDF/Imagem</h4>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">🎯 Cotas, Meta &amp; PIX</h4>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Chave PIX para Transferência</label>
+                <label for="config-quota-value" class="block text-xs font-semibold text-slate-700 mb-1">Valor da Cota (R$)</label>
+                <input type="text" id="config-quota-value" inputmode="decimal" placeholder="60,00" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
+              </div>
+              <div>
+                <label for="config-total-quotas" class="block text-xs font-semibold text-slate-700 mb-1">Total de Cotas/Jogador</label>
+                <input type="number" id="config-total-quotas" min="1" max="120" step="1" placeholder="12" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
+              </div>
+              <div>
+                <label for="config-goal-value" class="block text-xs font-semibold text-slate-700 mb-1">Meta do Caixa (R$)</label>
+                <input type="text" id="config-goal-value" inputmode="decimal" placeholder="3.000,00" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
+              </div>
+            </div>
+
+            <div>
+              <label for="config-pix-key" class="block text-xs font-semibold text-slate-700 mb-1">Chave PIX para Transferência</label>
               <input type="text" id="config-pix-key" placeholder="vitorkzmiro@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
             </div>
+
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nomes a ignorar na leitura do PDF (separados por vírgula)</label>
+              <label for="config-ignored-names" class="block text-xs font-semibold text-slate-700 mb-1">Nomes a ignorar na leitura de PDF/Imagem (separados por vírgula)</label>
               <input type="text" id="config-ignored-names" placeholder="Ex: Rodrigo Oliveira de Castro" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
             </div>
+          </div>
+
+          <!-- Seção 2: Segurança (PIN do Tesoureiro) -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">🔒 Segurança (PIN do Tesoureiro)</h4>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Alterar PIN do Tesoureiro (4 a 8 dígitos — deixe vazio para manter)</label>
-              <input type="password" id="config-new-pin" inputmode="numeric" placeholder="Novo PIN opcional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
+              <label for="config-new-pin" class="block text-xs font-semibold text-slate-700 mb-1">PIN do Tesoureiro (4 a 8 dígitos)</label>
+              <input type="password" id="config-new-pin" inputmode="numeric" autocomplete="new-password" placeholder="Deixe em branco para manter o atual" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
             </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold shadow-sm transition">
+          </div>
+
+          <!-- Seção 3: Google Sheets (Sincronização) -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">☁️ Google Sheets (Sincronização)</h4>
+            <div>
+              <label for="config-script-url" class="block text-xs font-semibold text-slate-700 mb-1">URL do Google Apps Script (/exec)</label>
+              <input type="url" id="config-script-url" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="saveScriptUrlAndSync()" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                🔄 Testar / Sincronizar Agora
+              </button>
+              <button type="button" onclick="restoreDefaultScriptUrl()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
+                Restaurar URL Padrão
+              </button>
+            </div>
+          </div>
+
+          <!-- Seção 4: Backup & Exportação -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">📦 Backup &amp; Exportação</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" onclick="exportBackupJSON()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
+                ⬇️ Exportar Backup (JSON)
+              </button>
+              <button type="button" onclick="document.getElementById('backup-json-input').click()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
+                ⬆️ Restaurar Backup (JSON)
+              </button>
+              <button type="button" onclick="exportPlayersCSV()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
+                📊 Exportar CSV (Pagamentos)
+              </button>
+              <button type="button" onclick="exportExpensesCSV()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
+                🧾 Exportar CSV (Fornecedores)
+              </button>
+              <input type="file" id="backup-json-input" class="hidden" accept=".json" onchange="importBackupJSON(this.files[0])" />
+            </div>
+          </div>
+
+          <!-- Rodapé do Modal -->
+          <div class="flex gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="closeModal('config-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+              Cancelar
+            </button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold shadow-sm transition">
               💾 Salvar Configurações
             </button>
           </div>
         </form>
-
-        <!-- Seção 3: Google Sheets -->
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">☁️ Integração Google Sheets</h4>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">URL do Google Apps Script (/exec)</label>
-            <input type="url" id="config-script-url" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="saveScriptUrlAndSync()" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-              🔄 Testar / Sincronizar Agora
-            </button>
-            <button type="button" onclick="restoreDefaultScriptUrl()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
-              Restaurar URL Padrão
-            </button>
-          </div>
-        </div>
-
-        <!-- Seção 4: Backup & Exportação -->
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">📦 Backup &amp; Exportação</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <button type="button" onclick="exportBackupJSON()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
-              ⬇️ Backup JSON
-            </button>
-            <button type="button" onclick="document.getElementById('backup-json-input').click()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
-              ⬆️ Restaurar JSON
-            </button>
-            <button type="button" onclick="exportPlayersCSV()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
-              📊 Exportar CSV
-            </button>
-            <input type="file" id="backup-json-input" class="hidden" accept=".json" onchange="importBackupJSON(this.files[0])" />
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -2612,11 +2643,68 @@
     // =========================================================================
     // 10. CONFIGURAÇÕES, COMPARTILHAMENTO, BACKUP E CSV
     // =========================================================================
+    function setInputVal(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.value = value !== undefined && value !== null ? String(value) : "";
+    }
+
     function openConfigModal() {
       if (!isTreasurer) {
         openPinModal();
         return;
       }
+      setInputVal("config-quota-value", formatBRLInput(state.config.quotaValue || 60));
+      setInputVal("config-total-quotas", Math.max(1, Number(state.config.totalQuotas) || 12));
+      setInputVal("config-goal-value", formatBRLInput(state.config.goalValue || 3000));
+      setInputVal("config-pix-key", getActivePixKey());
+      setInputVal("config-ignored-names", state.config.ignoredNames || localStorage.getItem(STORAGE_IGNORED_NAMES_KEY) || "");
+      setInputVal("config-new-pin", "");
+      setInputVal("config-script-url", getScriptUrl());
+      openModal("config-modal");
+    }
+
+    async function saveConfig(e) {
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      if (!isTreasurer) return;
+
+      const quotaEl = document.getElementById("config-quota-value");
+      const totalQuotasEl = document.getElementById("config-total-quotas");
+      const goalEl = document.getElementById("config-goal-value");
+      const pixEl = document.getElementById("config-pix-key");
+      const ignoredEl = document.getElementById("config-ignored-names");
+      const newPinEl = document.getElementById("config-new-pin");
+
+      const quotaValue = parseBRL(quotaEl ? quotaEl.value : state.config.quotaValue);
+      const totalQuotas = parseInt(totalQuotasEl ? totalQuotasEl.value : state.config.totalQuotas, 10);
+      const goalValue = parseBRL(goalEl ? goalEl.value : state.config.goalValue);
+      const pixKey = String(pixEl ? pixEl.value : "").trim() || DEFAULT_PIX_KEY;
+      const ignoredNames = String(ignoredEl ? ignoredEl.value : "").trim();
+      const newPin = String(newPinEl ? newPinEl.value : "").trim();
+
+      if (!(quotaValue > 0 && totalQuotas >= 1 && goalValue > 0)) {
+        showToast("Informe valores válidos para Cota, Total de Cotas e Meta.", "warning");
+        return;
+      }
+      if (newPin && !/^\d{4,8}$/.test(newPin)) {
+        showToast("O novo PIN deve ter entre 4 e 8 números.", "warning");
+        return;
+      }
+
+      state.config.quotaValue = quotaValue;
+      state.config.totalQuotas = totalQuotas;
+      state.config.goalValue = goalValue;
+      state.config.pixKey = pixKey;
+      state.config.ignoredNames = ignoredNames;
+      if (newPin) state.config.pin = String(newPin);
+
+      saveLocalState();
+      renderAll();
+
+      await postToSheets({ action: "updateConfig", quotaValue, totalQuotas, goalValue, pixKey, ignoredNames, newPin });
+      if (newPin) activePin = String(newPin);
+      closeModal("config-modal");
+      showToast("Configurações salvas com sucesso!", "success");
+    }
       document.getElementById("config-quota-value").value = state.config.quotaValue;
       document.getElementById("config-total-quotas").value = Math.max(1, Number(state.config.totalQuotas) || 12);
       document.getElementById("config-goal-value").value = state.config.goalValue;
