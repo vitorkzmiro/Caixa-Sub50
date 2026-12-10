@@ -137,7 +137,7 @@
             </button>
             <button onclick="openExpenseModal()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-sm">
               <span>+</span>
-              <span>Pagar Fornecedor</span>
+              <span>Item Estimativa</span>
             </button>
             <button onclick="openConfigModal()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
               <span>⚙️</span>
@@ -154,7 +154,7 @@
 
     <!-- Banner Modo Tesoureiro Ativo -->
     <div id="treasurer-banner" class="hidden bg-[#DC2626] text-white text-center text-xs font-bold py-1.5 px-4">
-      🔓 Modo Tesoureiro Ativo — Você pode importar PDFs/Imagens PIX, lançar pagamentos, despesas e gerenciar a planilha.
+      🔓 Modo Tesoureiro Ativo — Você pode importar PDFs/Imagens PIX, lançar pagamentos, estimativas de gastos e gerenciar a planilha.
     </div>
   </header>
 
@@ -191,24 +191,24 @@
         <div id="stat-payments-count" class="text-xs text-slate-500 font-medium mt-1">0 pagamentos registrados</div>
       </div>
 
-      <!-- KPI 2: Pago a Fornecedores -->
+      <!-- KPI 2: Estimativa de Gastos (Ano Anterior) -->
       <div class="bg-white rounded-2xl p-4 border border-amber-200/70 shadow-sm">
         <div class="flex items-start justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Pago a Fornecedores</span>
-          <span class="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center text-base">🧾</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Estimativa de Gastos</span>
+          <span class="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center text-base">📋</span>
         </div>
-        <div id="stat-expenses-money" class="text-2xl font-black tracking-tight text-[#DC2626] mt-2">R$ 0,00</div>
-        <div id="stat-expenses-count" class="text-xs text-slate-500 font-medium mt-1">0 despesas lançadas</div>
+        <div id="stat-expenses-money" class="text-2xl font-black tracking-tight text-amber-700 mt-2">R$ 0,00</div>
+        <div id="stat-expenses-count" class="text-xs text-slate-500 font-medium mt-1">0 itens (base ano anterior)</div>
       </div>
 
-      <!-- KPI 3: Saldo em Caixa -->
+      <!-- KPI 3: Falta para Estimativa -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
         <div class="flex items-start justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Saldo em Caixa</span>
-          <span class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-base">🏦</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Falta p/ Estimativa</span>
+          <span class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-base">📈</span>
         </div>
         <div id="stat-balance-money" class="text-2xl font-black tracking-tight text-[#16A34A] mt-2">R$ 0,00</div>
-        <div id="stat-balance-info" class="text-xs text-slate-500 font-medium mt-1">Disponível líquido</div>
+        <div id="stat-balance-info" class="text-xs text-slate-500 font-medium mt-1">Cadastre a estimativa</div>
       </div>
 
       <!-- KPI 4: Cotas Pagas -->
@@ -289,7 +289,7 @@
             📑 Extrato Geral
           </button>
           <button id="tab-btn-expenses" onclick="switchTab('expenses')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-600 hover:text-slate-900">
-            🧾 Pagamentos / Fornecedores
+            📋 Estimativa de Gastos
           </button>
         </div>
 
@@ -326,20 +326,19 @@
           </select>
           <div class="relative flex-1 sm:w-52">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
-            <input type="text" id="expenses-search" oninput="renderExpenses()" placeholder="Buscar fornecedor..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#DC2626]" />
+            <input type="text" id="expenses-search" oninput="renderExpenses()" placeholder="Buscar item estimado..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#DC2626]" />
           </div>
           <button onclick="exportExpensesCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-            📊 CSV Saídas
+            📊 CSV Estimativa
           </button>
           <button id="btn-add-expense-inline" onclick="openExpenseModal()" class="hidden px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
-            + Pagar Fornecedor
+            + Adicionar Item
           </button>
         </div>
       </div>
 
       <!-- ABA 1: Jogadores & Cotas -->
       <div id="tab-panel-players" class="p-4">
-        <!-- Tabela Desktop -->
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -355,10 +354,8 @@
           </table>
         </div>
 
-        <!-- Cards Mobile -->
         <div id="players-cards-container" class="md:hidden space-y-3"></div>
 
-        <!-- Estado Vazio Jogadores -->
         <div id="players-empty" class="hidden py-12 text-center">
           <div class="text-4xl mb-2">⚽</div>
           <p class="text-sm font-bold text-slate-700">Nenhum jogador encontrado</p>
@@ -392,8 +389,12 @@
         </div>
       </div>
 
-      <!-- ABA 3: Pagamentos / Fornecedores (Saídas) -->
+      <!-- ABA 3: Estimativa de Gastos (Ano Anterior) -->
       <div id="tab-panel-expenses" class="hidden p-4 space-y-4">
+        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs text-amber-900">
+          <strong>Base de planejamento:</strong> Valores preenchidos de acordo com os gastos do ano anterior para termos uma ideia de quanto precisamos arrecadar até o final do ano.
+        </div>
+
         <!-- Resumo Clicável por Categoria -->
         <div id="expenses-category-summary" class="flex flex-wrap gap-2"></div>
 
@@ -401,11 +402,10 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <th class="py-2.5 px-3">Data</th>
-                <th class="py-2.5 px-3">Fornecedor</th>
+                <th class="py-2.5 px-3">Item / Fornecedor</th>
                 <th class="py-2.5 px-3">Categoria</th>
-                <th class="py-2.5 px-3">Descrição / Forma</th>
-                <th class="py-2.5 px-3 text-right">Valor Pago</th>
+                <th class="py-2.5 px-3">Referência / Observações</th>
+                <th class="py-2.5 px-3 text-right">Valor Estimado</th>
                 <th class="py-2.5 px-3 text-right">Ações</th>
               </tr>
             </thead>
@@ -416,15 +416,15 @@
         <div id="expenses-cards-container" class="md:hidden space-y-2.5"></div>
 
         <div id="expenses-empty" class="hidden py-12 text-center">
-          <div class="text-4xl mb-2">🧾</div>
-          <p class="text-sm font-bold text-slate-700">Nenhuma despesa lançada</p>
-          <p class="text-xs text-slate-500 mt-1">Os pagamentos a fornecedores da festa aparecerão aqui para prestação de contas.</p>
+          <div class="text-4xl mb-2">📋</div>
+          <p class="text-sm font-bold text-slate-700">Nenhum gasto estimado cadastrado</p>
+          <p class="text-xs text-slate-500 mt-1">Preencha os gastos do ano anterior no Modo Tesoureiro para acompanhar a meta de arrecadação.</p>
         </div>
 
-        <!-- Rodapé Total Pago -->
+        <!-- Rodapé Total Estimado -->
         <div id="expenses-footer" class="hidden pt-3 border-t border-slate-200 flex items-center justify-between text-sm">
-          <span class="font-bold text-slate-600">Total exibido em saídas:</span>
-          <span id="expenses-footer-total" class="font-black text-[#DC2626] text-base">R$ 0,00</span>
+          <span class="font-bold text-slate-600">Total estimado de gastos (exibido):</span>
+          <span id="expenses-footer-total" class="font-black text-amber-700 text-base">R$ 0,00</span>
         </div>
       </div>
     </section>
@@ -446,8 +446,8 @@
         <span class="text-[10px]">Extrato</span>
       </button>
       <button id="mnav-expenses" onclick="switchTab('expenses')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold">
-        <span class="text-lg leading-none">🧾</span>
-        <span class="text-[10px]">Fornecedores</span>
+        <span class="text-lg leading-none">📋</span>
+        <span class="text-[10px]">Estimativa</span>
       </button>
       <button id="mnav-treasurer" onclick="handleMobileTreasurerNav()" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold">
         <span id="mnav-treasurer-icon" class="text-lg leading-none">🔒</span>
@@ -502,7 +502,6 @@
       </div>
 
       <div class="space-y-4">
-        <!-- iPhone / Safari -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
             <span>🍎</span>
@@ -516,7 +515,6 @@
           </ol>
         </div>
 
-        <!-- Android / Chrome -->
         <div class="p-4 rounded-2xl bg-red-50/60 border border-red-200/80 space-y-2">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#B91C1C] flex items-center gap-1.5">
             <span>🤖</span>
@@ -592,19 +590,19 @@
     </div>
   </div>
 
-  <!-- Modal: Pagamento a Fornecedor (Saída) -->
+  <!-- Modal: Estimativa de Gastos (Ano Anterior) -->
   <div id="expense-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="expense-modal-title" class="text-base font-black text-slate-900">🧾 Pagar Fornecedor</h3>
+        <h3 id="expense-modal-title" class="text-base font-black text-slate-900">📋 Novo Item na Estimativa</h3>
         <button onclick="closeModal('expense-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">✕</button>
       </div>
 
       <form onsubmit="saveExpense(event)" class="space-y-3.5">
         <input type="hidden" id="expense-id" />
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Fornecedor *</label>
-          <input type="text" id="expense-supplier" required placeholder="Ex: Buffet do Carlão" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">Item / Fornecedor (Ano Anterior) *</label>
+          <input type="text" id="expense-supplier" required placeholder="Ex: Buffet / Churrasco, Bebidas, Salão..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -621,35 +619,34 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Forma</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Base de Referência</label>
             <select id="expense-method" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]">
-              <option value="PIX">PIX</option>
-              <option value="Dinheiro">Dinheiro</option>
-              <option value="Cartão">Cartão</option>
-              <option value="Transferência">Transferência</option>
+              <option value="Ano Anterior">Ano Anterior</option>
+              <option value="Orçamento Atual">Orçamento Atual</option>
+              <option value="Previsão">Previsão</option>
             </select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Valor Pago (R$) *</label>
-            <input type="text" id="expense-amount" inputmode="decimal" placeholder="250,00" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Valor Estimado (R$) *</label>
+            <input type="text" id="expense-amount" inputmode="decimal" placeholder="1.500,00" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Data *</label>
-            <input type="date" id="expense-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Data Ref.</label>
+            <input type="date" id="expense-date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Descrição / Detalhes</label>
-          <input type="text" id="expense-description" placeholder="Ex: Sinal de 50% do churrasco" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">Observações / Detalhes</label>
+          <input type="text" id="expense-description" placeholder="Ex: Valor gasto na festa passada (2025)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-[#DC2626]" />
         </div>
 
         <div class="flex gap-2 pt-2">
           <button type="button" onclick="closeModal('expense-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50">Cancelar</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">Salvar Saída</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">Salvar Estimativa</button>
         </div>
       </form>
     </div>
@@ -744,9 +741,7 @@
       </div>
 
       <div class="space-y-4">
-        <!-- Formulário Principal: Cotas, Meta, PIX & Segurança -->
         <form id="config-admin-form" onsubmit="saveConfig(event)" class="space-y-4">
-          <!-- Seção 1: Cotas, Meta & PIX -->
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">🎯 Cotas, Meta &amp; PIX</h4>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -775,7 +770,6 @@
             </div>
           </div>
 
-          <!-- Seção 2: Segurança (PIN do Tesoureiro) -->
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">🔒 Segurança (PIN do Tesoureiro)</h4>
             <div>
@@ -784,7 +778,6 @@
             </div>
           </div>
 
-          <!-- Seção 3: Google Sheets (Sincronização) -->
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">☁️ Google Sheets (Sincronização)</h4>
             <div>
@@ -801,7 +794,6 @@
             </div>
           </div>
 
-          <!-- Seção 4: Backup & Exportação -->
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">📦 Backup &amp; Exportação</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -815,13 +807,12 @@
                 📊 Exportar CSV (Pagamentos)
               </button>
               <button type="button" onclick="exportExpensesCSV()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
-                🧾 Exportar CSV (Fornecedores)
+                📋 Exportar CSV (Estimativa)
               </button>
               <input type="file" id="backup-json-input" class="hidden" accept=".json" onchange="importBackupJSON(this.files[0])" />
             </div>
           </div>
 
-          <!-- Rodapé do Modal -->
           <div class="flex gap-2 pt-2 border-t border-slate-100">
             <button type="button" onclick="closeModal('config-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
               Cancelar
@@ -835,7 +826,7 @@
     </div>
   </div>
 
-  <!-- Modal: Confirmação Genérica (substitui confirm()) -->
+  <!-- Modal: Confirmação Genérica -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
       <h3 id="confirm-title" class="text-base font-black text-slate-900 mb-1.5">Confirmar ação</h3>
@@ -903,9 +894,7 @@
         if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
           navigator.serviceWorker.register("./sw.js").catch(() => {});
         }
-      } catch (err) {
-        // Silencioso
-      }
+      } catch (err) {}
     }
 
     function isAppStandalone() {
@@ -921,7 +910,6 @@
         return;
       }
 
-      // Exibe o botão para permitir instalação nativa ou guia iOS/Android
       btn.classList.remove("hidden");
 
       window.addEventListener("beforeinstallprompt", (e) => {
@@ -948,9 +936,7 @@
             deferredInstallPrompt = null;
           }
           return;
-        } catch (err) {
-          // Fallback para o modal
-        }
+        } catch (err) {}
       }
       openModal("install-modal");
     }
@@ -1205,9 +1191,7 @@
           state.payments = Array.isArray(parsed.payments) ? parsed.payments : [];
           state.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
         }
-      } catch (err) {
-        // Mantém estado padrão
-      }
+      } catch (err) {}
     }
 
     function saveLocalState() {
@@ -1215,9 +1199,7 @@
         localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state));
         localStorage.setItem(STORAGE_IGNORED_NAMES_KEY, String(state.config.ignoredNames || ""));
         localStorage.setItem(STORAGE_PIX_KEY, getActivePixKey());
-      } catch (err) {
-        // Silencioso
-      }
+      } catch (err) {}
     }
 
     function setSyncBadge(mode, text) {
@@ -1343,7 +1325,7 @@
         if (!data || data.ok === false) {
           throw new Error(data?.error || "Erro ao salvar na planilha.");
         }
-        if (data.players || data.payments || data.config) {
+        if (data.players || data.payments || data.config || data.expenses) {
           applyRemoteState(data);
         } else {
           saveLocalState();
@@ -1417,7 +1399,6 @@
             }
           } catch (netErr) {
             clearTimeout(timer);
-            // Fallback local se a rede falhar durante a verificação
           }
         }
 
@@ -1549,8 +1530,8 @@
 
     function renderDashboard() {
       const totalMoney = (state.payments || []).reduce((acc, p) => acc + (Number(p.amount) || 0), 0);
-      const totalExpenses = (state.expenses || []).reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
-      const balanceMoney = Math.round((totalMoney - totalExpenses) * 100) / 100;
+      const totalEstimated = (state.expenses || []).reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      const remainingToEstimate = Math.round((totalEstimated - totalMoney) * 100) / 100;
       const totalQuotas = calculateQuotas(totalMoney);
       const goalVal = Math.max(1, Number(state.config.goalValue) || 3000);
       const goalPercent = Math.min(100, Math.round((totalMoney / goalVal) * 100));
@@ -1562,13 +1543,26 @@
       document.getElementById("stat-total-money").textContent = formatCurrency(totalMoney);
       document.getElementById("stat-payments-count").textContent = `${state.payments.length} ${state.payments.length === 1 ? "pagamento registrado" : "pagamentos registrados"}`;
 
-      document.getElementById("stat-expenses-money").textContent = formatCurrency(totalExpenses);
-      document.getElementById("stat-expenses-count").textContent = `${state.expenses.length} ${state.expenses.length === 1 ? "despesa lançada" : "despesas lançadas"}`;
+      document.getElementById("stat-expenses-money").textContent = formatCurrency(totalEstimated);
+      document.getElementById("stat-expenses-count").textContent = `${state.expenses.length} ${state.expenses.length === 1 ? "item" : "itens"} (base ano anterior)`;
 
       const balanceEl = document.getElementById("stat-balance-money");
-      balanceEl.textContent = formatCurrency(balanceMoney);
-      balanceEl.className = `text-2xl font-black tracking-tight mt-2 ${balanceMoney >= 0 ? "text-[#16A34A]" : "text-[#DC2626]"}`;
-      document.getElementById("stat-balance-info").textContent = balanceMoney >= 0 ? "Disponível líquido" : "Saldo negativo";
+      const balanceInfo = document.getElementById("stat-balance-info");
+      if (totalEstimated <= 0) {
+        balanceEl.textContent = "R$ 0,00";
+        balanceEl.className = "text-2xl font-black tracking-tight mt-2 text-slate-400";
+        balanceInfo.textContent = "Cadastre os gastos do ano anterior";
+      } else if (remainingToEstimate > 0) {
+        const pctCov = Math.min(100, Math.round((totalMoney / totalEstimated) * 100));
+        balanceEl.textContent = formatCurrency(remainingToEstimate);
+        balanceEl.className = "text-2xl font-black tracking-tight mt-2 text-[#DC2626]";
+        balanceInfo.textContent = `${pctCov}% da estimativa arrecadado`;
+      } else {
+        const surplus = Math.abs(remainingToEstimate);
+        balanceEl.textContent = surplus > 0 ? `+ ${formatCurrency(surplus)}` : "Coberta!";
+        balanceEl.className = "text-2xl font-black tracking-tight mt-2 text-[#16A34A]";
+        balanceInfo.textContent = "Estimativa 100% coberta ✅";
+      }
 
       const totalQuotasPerPlayer = Math.max(1, Number(state.config.totalQuotas) || 12);
       const expectedTotalQuotas = state.players.length * totalQuotasPerPlayer;
@@ -1798,9 +1792,8 @@
     function renderExpenses() {
       const catFilter = document.getElementById("expenses-category-filter")?.value || "ALL";
       const search = normalizeText(document.getElementById("expenses-search")?.value || "");
-      const all = [...(state.expenses || [])].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+      const all = [...(state.expenses || [])].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
 
-      // Resumo clicável por categoria
       const catTotals = {};
       all.forEach((ex) => {
         const c = ex.category || "Outros";
@@ -1811,7 +1804,7 @@
       summaryEl.innerHTML = cats.length
         ? `<button onclick="setExpenseCategoryFilter('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${catFilter === "ALL" ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}">Todas (${formatCurrency(all.reduce((a, b) => a + (Number(b.amount) || 0), 0))})</button>` +
           cats.map((c) => `
-            <button onclick="setExpenseCategoryFilter('${escapeHTML(c)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${catFilter === c ? "bg-[#DC2626] text-white border-[#DC2626]" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">
+            <button onclick="setExpenseCategoryFilter('${escapeHTML(c)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${catFilter === c ? "bg-amber-600 text-white border-amber-600" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">
               ${escapeHTML(c)}: ${formatCurrency(catTotals[c])}
             </button>
           `).join("")
@@ -1843,11 +1836,13 @@
 
       tbody.innerHTML = list.map((ex) => `
         <tr class="hover:bg-slate-50/80 transition">
-          <td class="py-3 px-3 text-xs font-semibold text-slate-600 whitespace-nowrap">${formatDateBR(ex.date)}</td>
           <td class="py-3 px-3 font-bold text-slate-900">${escapeHTML(ex.supplier)}</td>
           <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold">${escapeHTML(ex.category || "Outros")}</span></td>
-          <td class="py-3 px-3 text-xs text-slate-600">${escapeHTML(ex.description || "-")} <span class="text-slate-400">(${escapeHTML(ex.method || "PIX")})</span></td>
-          <td class="py-3 px-3 text-right font-black text-[#DC2626] whitespace-nowrap">- ${formatCurrency(ex.amount)}</td>
+          <td class="py-3 px-3 text-xs text-slate-600">
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 font-bold text-slate-700">${escapeHTML(ex.method || "Ano Anterior")}</span>
+            ${ex.description ? `<span class="ml-1.5 text-slate-600">${escapeHTML(ex.description)}</span>` : ""}
+          </td>
+          <td class="py-3 px-3 text-right font-black text-amber-700 whitespace-nowrap">${formatCurrency(ex.amount)}</td>
           <td class="py-3 px-3 text-right whitespace-nowrap">
             ${isTreasurer ? `
               <button onclick="openExpenseModal('${escapeHTML(ex.id)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100">✏️</button>
@@ -1862,9 +1857,9 @@
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="font-bold text-slate-900 text-sm truncate">${escapeHTML(ex.supplier)}</div>
-              <div class="text-xs text-slate-500">${formatDateBR(ex.date)} • ${escapeHTML(ex.category || "Outros")}</div>
+              <div class="text-xs text-slate-500">${escapeHTML(ex.category || "Outros")} • ${escapeHTML(ex.method || "Ano Anterior")}</div>
             </div>
-            <div class="font-black text-sm text-[#DC2626] shrink-0">- ${formatCurrency(ex.amount)}</div>
+            <div class="font-black text-sm text-amber-700 shrink-0">${formatCurrency(ex.amount)}</div>
           </div>
           ${ex.description ? `<p class="text-xs text-slate-600">${escapeHTML(ex.description)}</p>` : ""}
           ${isTreasurer ? `
@@ -1891,7 +1886,7 @@
     }
 
     // =========================================================================
-    // 8. CRUD: JOGADORES, PAGAMENTOS E FORNECEDORES
+    // 8. CRUD: JOGADORES, PAGAMENTOS E ESTIMATIVA DE GASTOS
     // =========================================================================
     function openManualModal(preselectPlayerId = "") {
       if (!isTreasurer) return;
@@ -2048,11 +2043,11 @@
       if (!isTreasurer) return;
       const existing = expenseId ? state.expenses.find((e) => String(e.id) === String(expenseId)) : null;
       const titleEl = $("expense-modal-title");
-      if (titleEl) titleEl.textContent = existing ? "✏️ Editar Pagamento a Fornecedor" : "🧾 Pagar Fornecedor";
+      if (titleEl) titleEl.textContent = existing ? "✏️ Editar Item da Estimativa" : "📋 Novo Item na Estimativa";
       setVal("expense-id", existing ? existing.id : "");
       setVal("expense-supplier", existing ? existing.supplier : "");
       setVal("expense-category", existing ? (existing.category || "Outros") : "Churrasco / Comida");
-      setVal("expense-method", existing ? (existing.method || "PIX") : "PIX");
+      setVal("expense-method", existing ? (existing.method || "Ano Anterior") : "Ano Anterior");
       setVal("expense-amount", existing ? formatBRLInput(existing.amount) : "");
       setVal("expense-date", existing ? existing.date : getTodayISO());
       setVal("expense-description", existing ? (existing.description || "") : "");
@@ -2072,7 +2067,7 @@
       const description = document.getElementById("expense-description").value.trim();
 
       if (!supplier || !(amount > 0)) {
-        showToast("Preencha o fornecedor e um valor válido.", "warning");
+        showToast("Preencha o item/fornecedor e um valor estimado válido.", "warning");
         return;
       }
 
@@ -2096,17 +2091,17 @@
       closeModal("expense-modal");
 
       await postToSheets({ action: "replaceAll", config: state.config, players: state.players, payments: state.payments, expenses: state.expenses });
-      showToast("Despesa salva com sucesso!", "success");
+      showToast("Estimativa salva com sucesso!", "success");
     }
 
     function deleteExpense(expenseId) {
       if (!isTreasurer) return;
-      askConfirm("Excluir Despesa", "Deseja remover este pagamento a fornecedor?", async () => {
+      askConfirm("Excluir Item da Estimativa", "Deseja remover este item da estimativa de gastos?", async () => {
         state.expenses = state.expenses.filter((ex) => String(ex.id) !== String(expenseId));
         saveLocalState();
         renderAll();
         await postToSheets({ action: "replaceAll", config: state.config, players: state.players, payments: state.payments, expenses: state.expenses });
-        showToast("Despesa removida.", "info");
+        showToast("Item removido da estimativa.", "info");
       });
     }
 
@@ -2182,7 +2177,6 @@
         });
       }
 
-      // Se o PDF for escaneado (sem texto selecionável), faz OCR da página 1
       if (allLines.join("").length < 20) {
         const page = await pdf.getPage(1);
         const viewport = page.getViewport({ scale: 2.0 });
@@ -2246,7 +2240,6 @@
       const moneyRe = /R\$\s*([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}|[0-9]+,[0-9]{2})/i;
       const numOnlyRe = /^([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}|[0-9]+,[0-9]{2})$/;
 
-      // 1. Linha com rótulo de valor
       for (let i = 0; i < cleanLines.length; i++) {
         const l = cleanLines[i];
         if (/\b(valor|total|pago|transfer[eê]ncia)\b/i.test(l) && !/tarifa|taxa|desconto/i.test(l)) {
@@ -2258,14 +2251,12 @@
         }
       }
 
-      // 2. Qualquer R$ no texto (priorizando o topo)
       for (let i = 0; i < cleanLines.length; i++) {
         const m = cleanLines[i].match(moneyRe);
         if (m) {
           const v = parseBRL(m[1]);
           if (v > 0) return v;
         }
-        // Caso R$ esteja sozinho na linha e o número na linha seguinte
         if (/^R\$$/i.test(cleanLines[i]) && cleanLines[i + 1]) {
           const m2 = cleanLines[i + 1].match(numOnlyRe);
           if (m2) return parseBRL(m2[1]);
@@ -2277,11 +2268,9 @@
 
     function extractPixDate(lines) {
       const full = lines.join(" ");
-      // 1. Formato DD/MM/AAAA
       const mNumeric = full.match(/\b(\d{2})\/(\d{2})\/(\d{4})\b/);
       if (mNumeric) return `${mNumeric[3]}-${mNumeric[2]}-${mNumeric[1]}`;
 
-      // 2. Formato por extenso/abreviado do Nubank (ex: "23 NOV 2026" ou "23 NOV 2026 - 07:50:33")
       const months = {
         jan: "01", fev: "02", mar: "03", abr: "04", mai: "05", jun: "06",
         jul: "07", ago: "08", set: "09", out: "10", nov: "11", dez: "12"
@@ -2299,11 +2288,9 @@
 
     function extractPixTxId(lines) {
       const full = lines.join("\n");
-      // 1. ID E2E contínuo
       const mSingle = full.match(/\b(E[0-9]{8}[0-9A-Za-z]{15,32})\b/);
       if (mSingle) return mSingle[1];
 
-      // 2. ID E2E quebrado em duas linhas (ex: Nubank)
       const mSplit = full.match(/\b(E[0-9]{8}[0-9A-Za-z\s]{15,36})/);
       if (mSplit) {
         const compact = mSplit[1].replace(/\s+/g, "");
@@ -2362,7 +2349,6 @@
     }
 
     function extractPixPayerName(lines) {
-      // Segmentação estrita: NONE | RECEIVER | PAYER | OTHER
       let section = "NONE";
       const payerLines = [];
 
@@ -2402,11 +2388,9 @@
         return toTitleCase(stripNameLabels(full));
       };
 
-      // Busca exclusivamente dentro da seção PAYER
       for (let i = 0; i < payerLines.length; i++) {
         const l = payerLines[i];
 
-        // Caso 1: rótulo + nome na mesma linha (com ou sem dois-pontos, ex: "Nome Priscilla Alcântara")
         const mInline = l.match(/^(?:nome\s+completo|nome|pagador(?:a)?|remetente|titular|cliente|de)\s*[:\-–]?\s+(.+)$/i);
         if (mInline) {
           const cleaned = stripNameLabels(mInline[1]);
@@ -2415,7 +2399,6 @@
           }
         }
 
-        // Caso 2: rótulo isolado na linha e nome na linha seguinte
         if (/^(?:nome\s+completo|nome|pagador(?:a)?|remetente|titular|cliente)\s*[:\-–]?$/i.test(l) && payerLines[i + 1]) {
           const next = stripNameLabels(payerLines[i + 1]);
           if (isValidPersonName(next) && !isIgnoredName(next)) {
@@ -2423,7 +2406,6 @@
           }
         }
 
-        // Caso 3: nome direto abaixo do cabeçalho (ex: Banco do Brasil)
         const directCleaned = stripNameLabels(l);
         if (isValidPersonName(directCleaned) && !isIgnoredName(directCleaned)) {
           return buildFullNameFrom(directCleaned, i);
@@ -2452,7 +2434,6 @@
           const date = extractPixDate(lines);
           const txId = extractPixTxId(lines);
 
-          // Tenta vincular automaticamente a um jogador existente
           let matchedPlayerId = "__NEW__";
           if (payerName) {
             const normPayer = normalizeText(payerName);
@@ -2607,7 +2588,6 @@
             showToast(`Preencha apelido e nome completo em ${item.fileName}.`, "warning");
             return false;
           }
-          // Verifica se já foi criado no mesmo lote
           let existing = state.players.find((p) => normalizeText(p.fullName) === normalizeText(full));
           if (!existing) {
             existing = { id: uid("pl"), fullName: full, nickname: nick, createdAt: new Date().toISOString() };
@@ -2749,8 +2729,8 @@
     function buildWhatsAppReport() {
       const totalsByPlayer = getConsolidatedPlayers().sort((a, b) => b.total - a.total);
       const grandTotal = (state.payments || []).reduce((acc, p) => acc + (Number(p.amount) || 0), 0);
-      const totalExpenses = (state.expenses || []).reduce((acc, ex) => acc + (Number(ex.amount) || 0), 0);
-      const balance = grandTotal - totalExpenses;
+      const totalEstimated = (state.expenses || []).reduce((acc, ex) => acc + (Number(ex.amount) || 0), 0);
+      const remaining = totalEstimated - grandTotal;
       const grandQuotas = calculateQuotas(grandTotal);
       const totalQuotasPerPlayer = Math.max(1, Number(state.config.totalQuotas) || 12);
 
@@ -2759,9 +2739,15 @@
       text += `🎟️ Valor da Cota: ${formatCurrency(state.config.quotaValue)} (${totalQuotasPerPlayer} cotas/jogador)\n`;
       text += `💳 *Chave PIX:* ${getActivePixKey()}\n`;
       text += `━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `💰 *TOTAL ARRECADADO (ENTRADAS):* ${formatCurrency(grandTotal)}\n`;
-      text += `🧾 *PAGO A FORNECEDORES (SAÍDAS):* ${formatCurrency(totalExpenses)}\n`;
-      text += `🏦 *SALDO ATUAL EM CAIXA:* ${formatCurrency(balance)}\n`;
+      text += `💰 *TOTAL ARRECADADO:* ${formatCurrency(grandTotal)}\n`;
+      if (totalEstimated > 0) {
+        text += `📋 *ESTIMATIVA DE GASTOS (ANO ANTERIOR):* ${formatCurrency(totalEstimated)}\n`;
+        if (remaining > 0) {
+          text += `📈 *FALTA PARA ESTIMATIVA:* ${formatCurrency(remaining)}\n`;
+        } else {
+          text += `✅ *ESTIMATIVA COBERTA!* (+ ${formatCurrency(Math.abs(remaining))})\n`;
+        }
+      }
       text += `📊 *TOTAL DE COTAS:* ${grandQuotas.label}\n`;
       text += `🎯 *META DO CAIXA:* ${formatCurrency(state.config.goalValue)}\n`;
 
@@ -2778,9 +2764,9 @@
 
       if (state.expenses.length) {
         text += `━━━━━━━━━━━━━━━━━━━━\n`;
-        text += `🧾 *PAGAMENTOS A FORNECEDORES:*\n`;
+        text += `📋 *ESTIMATIVA DE GASTOS (BASE ANO ANTERIOR):*\n`;
         state.expenses.forEach((ex) => {
-          text += `• ${formatDateBR(ex.date)} — *${ex.supplier}* (${ex.category}): -${formatCurrency(ex.amount)}\n`;
+          text += `• *${ex.supplier}* (${ex.category}): ${formatCurrency(ex.amount)}\n`;
         });
       }
 
@@ -2830,19 +2816,19 @@
     }
 
     function exportExpensesCSV() {
-      const rows = [["Data", "Fornecedor", "Categoria", "Forma", "Valor Pago", "Descrição"]];
+      const rows = [["Item / Fornecedor", "Categoria", "Referência", "Valor Estimado", "Data Ref.", "Observações"]];
       state.expenses.forEach((ex) => {
         rows.push([
-          formatDateBR(ex.date),
           `"${String(ex.supplier || "").replace(/"/g, '""')}"`,
           `"${String(ex.category || "").replace(/"/g, '""')}"`,
-          `"${String(ex.method || "").replace(/"/g, '""')}"`,
+          `"${String(ex.method || "Ano Anterior").replace(/"/g, '""')}"`,
           Number(ex.amount || 0).toFixed(2).replace(".", ","),
+          formatDateBR(ex.date),
           `"${String(ex.description || "").replace(/"/g, '""')}"`
         ]);
       });
-      downloadFile(`caixa-sub50-fornecedores-${getTodayISO()}.csv`, "\uFEFF" + rows.map((r) => r.join(";")).join("\n"), "text/csv;charset=utf-8");
-      showToast("CSV de fornecedores exportado!", "success");
+      downloadFile(`caixa-sub50-estimativa-gastos-${getTodayISO()}.csv`, "\uFEFF" + rows.map((r) => r.join(";")).join("\n"), "text/csv;charset=utf-8");
+      showToast("CSV de estimativa exportado!", "success");
     }
 
     function exportBackupJSON() {
